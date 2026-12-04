@@ -1,422 +1,127 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تحدي مدينة الألعاب الرياضية</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
 <style>
+:root{--ink:#243047;--muted:#667085;--purple:#6654c5;--teal:#168b83;--gold:#d49a28;--bg:#f5f6fb;--line:#e5e7ef}
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Tahoma,Arial,sans-serif;
- background:linear-gradient(135deg,#dff6ff,#f4e5ff);
- color:#26334a;
- text-align:center;
-}
-.container{
- max-width:750px;
- margin:25px auto;
- padding:20px;
-}
-.card{
- background:white;
- border-radius:22px;
- padding:25px;
- margin:15px 0;
- box-shadow:0 5px 20px #00000012;
-}
-h1{color:#6545a5}
-h2{color:#286c91}
-input,select{
- width:100%;
- padding:13px;
- margin:8px 0;
- border:1px solid #ccc;
- border-radius:10px;
- font-size:16px;
-}
-button{
- border:0;
- padding:13px 22px;
- margin:7px;
- border-radius:12px;
- background:#7651b5;
- color:white;
- font-size:16px;
- cursor:pointer;
-}
-button:hover{opacity:.88}
-.secondary{background:#2586a6}
-.danger{background:#c44d65}
-.option{
- display:block;
- width:100%;
- background:#e9e1fa;
- color:#30234c;
- margin:10px 0;
-}
-.option.selected{background:#b8a1e7}
-.hidden{display:none}
-#status{font-weight:bold;margin:12px;color:#b33}
-.question{font-size:21px;font-weight:bold;margin:20px}
-table{
- width:100%;
- border-collapse:collapse;
- margin-top:15px;
- font-size:14px;
-}
-th,td{border:1px solid #ddd;padding:9px}
-th{background:#e8ddfa}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(140deg,#f5f2ff,#eef9f7);color:var(--ink);line-height:1.7}
+main{max-width:820px;margin:24px auto;padding:16px}
+.hero{background:linear-gradient(120deg,#5141a7,#168b83);color:white;border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 12px 32px #35306a22}
+.hero .emoji{font-size:44px}
+.hero h1{margin:8px 0;font-size:clamp(25px,5vw,36px)}
+.hero p{margin:6px 0;color:#f1efff}
+.teacher{font-weight:bold;margin-top:15px!important;color:#fff!important}
+.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px;box-shadow:0 8px 24px #20294b0b}
+.topline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.progress{height:9px;background:#ececf4;border-radius:20px;overflow:hidden;margin:12px 0 20px}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--teal));transition:width .3s}
+h2{font-size:22px;margin:8px 0}
+.story{background:#f5f3ff;border-right:4px solid var(--purple);padding:13px 15px;border-radius:12px;margin:16px 0}
+.question{font-size:19px;font-weight:bold;margin:18px 0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.option{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:13px;text-align:center;font-size:17px;cursor:pointer;color:var(--ink)}
+.option:hover{border-color:var(--purple);background:#f8f6ff}
+.option.selected{border-color:var(--purple);background:#f0edff;font-weight:bold}
+button{border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:bold;cursor:pointer}
+.primary{background:var(--purple);color:white}
+.secondary{background:#edf0f7;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hint{display:none;background:#fff8e8;border:1px solid #f2d99f;border-radius:12px;padding:12px;margin-top:14px}
+.feedback{display:none;padding:13px;border-radius:12px;margin-top:14px;font-weight:bold}
+.good{background:#e9f8f1;color:#126747}.bad{background:#fff1ee;color:#a33a2c}
+.small{color:var(--muted);font-size:13px}
+.center{text-align:center}
+.score{font-size:42px;color:var(--teal);font-weight:bold}
+.certificate{border:3px double var(--gold);border-radius:18px;padding:22px;background:#fffdf7;text-align:center;margin-top:18px}
+.certificate h2{color:#9a6a13}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:16px;margin:8px 0}
+@media(max-width:520px){main{margin:8px auto;padding:10px}.panel{padding:16px}.options{grid-template-columns:1fr}.hero{padding:22px 15px}}
 </style>
 </head>
-
 <body>
-<div class="container">
+<main>
+<header class="hero">
+  <div class="emoji">🎡📐</div>
+  <h1>تحدي مدينة الألعاب الرياضية</h1>
+  <p>رحلة تفاعلية في الأعداد المربعة والجذور التربيعية<br>والأعداد المكعبة والجذور التكعيبية</p>
+  <p class="teacher">إعداد المعلمة / أ. زينب محمد اسليم</p>
+</header>
 
-<div class="card">
-<h1>🎡 تحدي مدينة الألعاب الرياضية</h1>
-<h2>مرحبًا بكم في عالم التحدي والمتعة!</h2>
-<p>إعداد المعلمة: أ. زينب محمد اسليم</p>
-</div>
+<section class="panel" id="intro">
+  <h2>أهلاً بك أيها المهندس الصغير! 🌟</h2>
+  <p>ستساعد المهندس في تصميم مدينة ألعاب من خلال 6 تحديات رياضية. اقرأ الموقف، واختر إجابتك، واستفد من التلميح عند الحاجة.</p>
+  <label for="student">اسم الطالب (اختياري):</label>
+  <input id="student" maxlength="40" placeholder="يمكنك تركه فارغاً">
+  <p class="small">لا تُدخل أي معلومات شخصية أخرى. نتيجتك تظهر على هذا الجهاز فقط.</p>
+  <button class="primary" onclick="startGame()">ابدأ التحدي</button>
+</section>
 
-<!-- صفحة الطالب -->
-<div class="card" id="studentPage">
-<h2>🎮 ابدأ التحدي</h2>
-<input id="studentName" placeholder="اسم الطالب أو الطالبة">
-<select id="studentClass">
-<option value="">اختاري الشعبة</option>
-<option value="أ">الشعبة أ</option>
-<option value="ب">الشعبة ب</option>
-<option value="ج">الشعبة ج</option>
-<option value="د">الشعبة د</option>
-</select>
-<button onclick="startGame()">ابدأ اللعب 🚀</button>
-<p id="startStatus"></p>
-</div>
+<section class="panel" id="game" hidden>
+  <div class="topline"><span id="stage">التحدي 1 من 6</span><span>النتيجة: <b id="score">0</b> / 6</span></div>
+  <div class="progress"><div id="bar"></div></div>
+  <h2 id="title"></h2>
+  <div class="story" id="story"></div>
+  <div class="question" id="question"></div>
+  <div class="options" id="options"></div>
+  <div class="actions">
+    <button class="secondary" onclick="showHint()">💡 أحتاج إلى تلميح</button>
+    <button class="primary" id="check" onclick="checkAnswer()" disabled>تحقق من الإجابة</button>
+  </div>
+  <div class="hint" id="hint"></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="actions">
+    <button class="primary" id="next" onclick="nextQuestion()" hidden>انتقل إلى التحدي التالي ←</button>
+  </div>
+</section>
 
-<!-- صفحة الأسئلة -->
-<div class="card hidden" id="gamePage">
-<h2 id="progress">السؤال 1 من 6</h2>
-<div class="question" id="questionText"></div>
-<div id="options"></div>
-<p id="answerStatus"></p>
-<button onclick="nextQuestion()">التالي ←</button>
-</div>
-
-<!-- النتيجة -->
-<div class="card hidden" id="resultPage">
-<h2>🏆 انتهى التحدي!</h2>
-<h1 id="finalScore"></h1>
-<p id="saveStatus"></p>
-<button onclick="location.reload()">العودة للبداية</button>
-</div>
-
-<!-- دخول المعلمة -->
-<div class="card">
-<h2>👩‍🏫 دخول المعلمة</h2>
-<input type="email" id="teacherEmail" placeholder="البريد الإلكتروني للمعلمة">
-<input type="password" id="teacherPassword" placeholder="كلمة المرور">
-<button onclick="teacherLogin()">تسجيل الدخول</button>
-<p id="loginStatus"></p>
-</div>
-
-<!-- لوحة المعلمة -->
-<div class="card hidden" id="teacherPanel">
-<h2>📊 لوحة تحكم المعلمة</h2>
-<p>أهلًا بكِ أ. زينب محمد اسليم</p>
-<button onclick="loadResults()">تحديث النتائج</button>
-<button class="secondary" onclick="downloadExcel()">تحميل Excel 📥</button>
-<button class="danger" onclick="teacherLogout()">تسجيل الخروج</button>
-<div id="resultsArea">لا توجد نتائج معروضة بعد.</div>
-</div>
-
-</div>
-
+<section class="panel center" id="result" hidden>
+  <div style="font-size:48px">🏆</div>
+  <h2>أحسنت! لقد أكملت مدينة الألعاب</h2>
+  <div class="score" id="finalScore"></div>
+  <p id="summary"></p>
+  <div class="certificate">
+    <h2>🏅 شهادة إنجاز رياضي</h2>
+    <p>تشهد مدينة الألعاب الرياضية بأن الطالب</p>
+    <h2 id="certName">المهندس الصغير</h2>
+    <p>قد أتم تحديات الأعداد المربعة والجذور التربيعية<br>والأعداد المكعبة والجذور التكعيبية.</p>
+    <p><b>إعداد المعلمة / أ. زينب محمد اسليم</b></p>
+    <p id="certScore"></p>
+    <p style="color:#9a6a13;font-weight:bold">استمر في التعلّم والتميّز 🌟</p>
+  </div>
+  <div class="actions" style="justify-content:center">
+    <button class="primary" onclick="window.print()">🖨️ طباعة النتيجة / الشهادة</button>
+    <button class="secondary" onclick="location.reload()">إعادة المحاولة</button>
+  </div>
+</section>
+</main>
 <script>
-// ضعي بيانات مشروع Supabase هنا
-const SUPABASE_URL = "https://ttmwxbmgurdcugsifoti.supabase.co/rest/v1/";
-const SUPABASE_KEY = "sb_publishable_8J9Fb0vKtmoXLA17Acm7uQ_TtpDnKyt";
-
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
-
-// أسئلة التحدي
-const questions = [
- {
-  q:"ما ناتج 5² ؟",
-  options:["10","20","25","15"],
-  answer:"25"
- },
- {
-  q:"ما الجذر التربيعي للعدد 81؟",
-  options:["7","8","9","10"],
-  answer:"9"
- },
- {
-  q:"ما ناتج 3³ ؟",
-  options:["9","18","27","36"],
-  answer:"27"
- },
- {
-  q:"ما الجذر التكعيبي للعدد 64؟",
-  options:["2","4","6","8"],
-  answer:"4"
- },
- {
-  q:"أي الأعداد التالية مربع كامل؟",
-  options:["20","36","45","50"],
-  answer:"36"
- },
- {
-  q:"ما ناتج 10² + 2³ ؟",
-  options:["108","120","100","128"],
-  answer:"108"
- }
+const questions=[
+{title:"التحدي الأول: ساحة التجمع",story:"مساحة الساحة المربعة في مدينة الألعاب 144 متراً مربعاً. يريد المهندس معرفة طول ضلعها.",q:"كم يساوي طول ضلع الساحة؟",opts:["10 أمتار","12 متراً","14 متراً","24 متراً"],a:1,hint:"ما العدد الذي إذا ضربته في نفسه كان الناتج 144؟",explain:"لأن 12 × 12 = 144، فإن الجذر التربيعي لـ 144 يساوي 12."},
+{title:"التحدي الثاني: خزان المياه",story:"الخزان مكعب الشكل، وحجمه 125 متراً مكعباً. نحتاج إلى معرفة طول ضلعه.",q:"ما الجذر التكعيبي للعدد 125؟",opts:["3 أمتار","5 أمتار","15 متراً","25 متراً"],a:1,hint:"ابحث عن عدد نضربه في نفسه ثلاث مرات فنحصل على 125.",explain:"لأن 5 × 5 × 5 = 125، فإن الجذر التكعيبي لـ 125 يساوي 5."},
+{title:"التحدي الثالث: الحديقة المربعة",story:"حديقة مربعة طول ضلعها 9 أمتار. يريد المهندس حساب مساحتها.",q:"ما مربع العدد 9؟",opts:["18 متراً مربعاً","27 متراً مربعاً","81 متراً مربعاً","90 متراً مربعاً"],a:2,hint:"مساحة المربع = طول الضلع × طول الضلع. احسب 9 × 9.",explain:"مساحة المربع = 9 × 9 = 81 متراً مربعاً."},
+{title:"التحدي الرابع: مستودع المكعبات",story:"مستودع على شكل مكعب حجمه 216 متراً مكعباً. ما طول ضلعه؟",q:"ما الجذر التكعيبي للعدد 216؟",opts:["4 أمتار","6 أمتار","8 أمتار","9 أمتار"],a:1,hint:"أي عدد إذا ضربته في نفسه ثلاث مرات يعطي 216؟",explain:"لأن 6 × 6 × 6 = 216، فإن الجذر التكعيبي لـ 216 يساوي 6."},
+{title:"التحدي الخامس: النافورة المربعة",story:"مساحة نافورة مربعة 196 متراً مربعاً. نريد معرفة طول ضلعها.",q:"ما الجذر التربيعي للعدد 196؟",opts:["12 متراً","13 متراً","14 متراً","16 متراً"],a:2,hint:"ابحث عن عدد حاصل ضربه في نفسه يساوي 196.",explain:"لأن 14 × 14 = 196، فإن الجذر التربيعي لـ 196 يساوي 14."},
+{title:"التحدي السادس: المجسم المكعب",story:"حجم مجسم مكعب في وسط النافورة 64 متراً مكعباً. نريد معرفة طول ضلعه.",q:"ما الجذر التكعيبي للعدد 64؟",opts:["2 متر","4 أمتار","6 أمتار","8 أمتار"],a:1,hint:"ابحث عن عدد إذا ضربته في نفسه ثلاث مرات كان الناتج 64.",explain:"لأن 4 × 4 × 4 = 64، فإن الجذر التكعيبي لـ 64 يساوي 4."}
 ];
-
-let currentQuestion=0;
-let score=0;
-let selectedAnswer="";
-let studentName="";
-let studentClass="";
-let results=[];
-
-function startGame(){
- studentName=document.getElementById("studentName").value.trim();
- studentClass=document.getElementById("studentClass").value;
-
- if(!studentName || !studentClass){
-  document.getElementById("startStatus").textContent=
-  "يرجى إدخال الاسم واختيار الشعبة.";
-  return;
- }
-
- currentQuestion=0;
- score=0;
-
- document.getElementById("studentPage").classList.add("hidden");
- document.getElementById("gamePage").classList.remove("hidden");
- showQuestion();
-}
-
-function showQuestion(){
- const q=questions[currentQuestion];
- selectedAnswer="";
-
- document.getElementById("progress").textContent=
- "السؤال "+(currentQuestion+1)+" من 6";
-
- document.getElementById("questionText").textContent=q.q;
- document.getElementById("answerStatus").textContent="";
-
- const area=document.getElementById("options");
- area.innerHTML="";
-
- q.options.forEach(option=>{
-  const btn=document.createElement("button");
-  btn.className="option";
-  btn.textContent=option;
-
-  btn.onclick=()=>{
-   selectedAnswer=option;
-   document.querySelectorAll(".option").forEach(b=>{
-    b.classList.remove("selected");
-   });
-   btn.classList.add("selected");
-  };
-
-  area.appendChild(btn);
- });
-}
-
-function nextQuestion(){
- if(!selectedAnswer){
-  document.getElementById("answerStatus").textContent=
-  "اختاري إجابة أولًا.";
-  return;
- }
-
- if(selectedAnswer===questions[currentQuestion].answer){
-  score++;
- }
-
- currentQuestion++;
-
- if(currentQuestion<questions.length){
-  showQuestion();
- }else{
-  finishGame();
- }
-}
-
-async function finishGame(){
- document.getElementById("gamePage").classList.add("hidden");
- document.getElementById("resultPage").classList.remove("hidden");
-
- document.getElementById("finalScore").textContent=
- score+" من 6";
-
- document.getElementById("saveStatus").textContent=
- "جارٍ حفظ النتيجة...";
-
- try{
-  const {error}=await db
-   .from("student_results")
-   .insert([{
-    student_name:studentName,
-    class_name:studentClass,
-    score:score,
-    total_questions:6
-   }]);
-
-  if(error) throw error;
-
-  document.getElementById("saveStatus").textContent=
-  "تم حفظ نتيجتك بنجاح ✅";
-
- }catch(error){
-  console.error(error);
-  document.getElementById("saveStatus").textContent=
-  "لم يتم الحفظ: "+error.message;
- }
-}
-
-// تسجيل دخول المعلمة
-async function teacherLogin(){
- const email=document.getElementById("teacherEmail").value.trim();
- const password=document.getElementById("teacherPassword").value;
- const status=document.getElementById("loginStatus");
-
- if(!email || !password){
-  status.textContent="أدخلي البريد وكلمة المرور.";
-  return;
- }
-
- status.textContent="جارٍ تسجيل الدخول...";
-
- try{
-  const {data,error}=await db.auth.signInWithPassword({
-   email:email,
-   password:password
-  });
-
-  if(error) throw error;
-
-  if(!data.user){
-   throw new Error("لم يتم العثور على مستخدم.");
-  }
-
-  document.getElementById("teacherPanel").classList.remove("hidden");
-  status.textContent="تم تسجيل الدخول بنجاح ✅";
-
-  await loadResults();
-
- }catch(error){
-  console.error(error);
-  status.textContent="تعذر الدخول: "+error.message;
- }
-}
-
-// عرض النتائج
-async function loadResults(){
- const area=document.getElementById("resultsArea");
- area.textContent="جارٍ تحميل النتائج...";
-
- try{
-  const {data,error}=await db
-   .from("student_results")
-   .select("id,student_name,class_name,score,total_questions,submitted_at")
-   .order("submitted_at",{ascending:false});
-
-  if(error) throw error;
-
-  results=data||[];
-
-  if(results.length===0){
-   area.textContent="لا توجد نتائج حتى الآن.";
-   return;
-  }
-
-  let html=`
-   <table>
-   <tr>
-    <th>الاسم</th>
-    <th>الشعبة</th>
-    <th>النتيجة</th>
-    <th>التاريخ</th>
-   </tr>`;
-
-  results.forEach(r=>{
-   html+=`
-    <tr>
-     <td>${escapeHTML(r.student_name)}</td>
-     <td>${escapeHTML(r.class_name||"")}</td>
-     <td>${r.score} / ${r.total_questions}</td>
-     <td>${new Date(r.submitted_at).toLocaleString("ar")}</td>
-    </tr>`;
-  });
-
-  html+="</table>";
-  area.innerHTML=html;
-
- }catch(error){
-  console.error(error);
-  area.textContent="خطأ في تحميل النتائج: "+error.message;
- }
-}
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,ch=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[ch]));
-}
-
-// تصدير Excel
-function downloadExcel(){
- if(!results.length){
-  alert("لا توجد نتائج لتحميلها.");
-  return;
- }
-
- const rows=results.map(r=>({
-  "اسم الطالب":r.student_name,
-  "الشعبة":r.class_name,
-  "النتيجة":r.score,
-  "العلامة الكاملة":r.total_questions,
-  "تاريخ الإرسال":new Date(r.submitted_at).toLocaleString("ar")
- }));
-
- const sheet=XLSX.utils.json_to_sheet(rows);
- const book=XLSX.utils.book_new();
-
- XLSX.utils.book_append_sheet(book,sheet,"النتائج");
- XLSX.writeFile(book,"نتائج_تحدي_مدينة_الألعاب.xlsx");
-}
-
-// تسجيل الخروج
-async function teacherLogout(){
- const {error}=await db.auth.signOut();
-
- if(error){
-  alert("تعذر تسجيل الخروج: "+error.message);
-  return;
- }
-
- document.getElementById("teacherPanel").classList.add("hidden");
- document.getElementById("loginStatus").textContent="تم تسجيل الخروج.";
- document.getElementById("teacherPassword").value="";
-}
+let current=0,score=0,selected=null,answered=false,studentName="";
+function startGame(){studentName=document.getElementById("student").value.trim();document.getElementById("intro").hidden=true;document.getElementById("game").hidden=false;render();}
+function render(){let q=questions[current];selected=null;answered=false;
+document.getElementById("stage").textContent=`التحدي ${current+1} من ${questions.length}`;
+document.getElementById("score").textContent=score;document.getElementById("bar").style.width=(current/questions.length*100)+"%";
+document.getElementById("title").textContent=q.title;document.getElementById("story").textContent=q.story;document.getElementById("question").textContent=q.q;
+document.getElementById("options").innerHTML="";
+q.opts.forEach((o,i)=>{let b=document.createElement("button");b.className="option";b.textContent=o;b.onclick=()=>choose(i);document.getElementById("options").appendChild(b)});
+document.getElementById("check").disabled=true;document.getElementById("check").hidden=false;document.getElementById("next").hidden=true;
+document.getElementById("hint").style.display="none";document.getElementById("feedback").style.display="none";}
+function choose(i){if(answered)return;selected=i;document.querySelectorAll(".option").forEach((b,j)=>b.classList.toggle("selected",j===i));document.getElementById("check").disabled=false;}
+function showHint(){let h=document.getElementById("hint");h.textContent=questions[current].hint;h.style.display="block";}
+function checkAnswer(){if(selected===null||answered)return;answered=true;let q=questions[current],fb=document.getElementById("feedback");let correct=selected===q.a;if(correct)score++;fb.className="feedback "+(correct?"good":"bad");fb.textContent=(correct?"أحسنت! إجابة صحيحة. ":"ليست هذه الإجابة الصحيحة. لا بأس، تعلّم من المحاولة! ")+q.explain;fb.style.display="block";document.getElementById("score").textContent=score;document.getElementById("check").hidden=true;document.getElementById("next").hidden=false;document.querySelectorAll(".option").forEach(b=>b.disabled=true);}
+function nextQuestion(){current++;if(current<questions.length){render();}else{finish();}}
+function finish(){document.getElementById("game").hidden=true;document.getElementById("result").hidden=false;document.getElementById("bar").style.width="100%";document.getElementById("finalScore").textContent=score+" / 6";document.getElementById("certScore").textContent="النتيجة: "+score+" من 6";document.getElementById("certName").textContent=studentName||"المهندس الصغير";document.getElementById("summary").textContent=score===6?"أداء رائع! أجبت عن جميع الأسئلة إجابة صحيحة.":score>=4?"أداء جيد جداً! راجع الأسئلة التي احتجت فيها إلى مزيد من التدريب.":"بداية جيدة. أعد المحاولة وراجع مفهوم المربع والجذر التربيعي والمكعب والجذر التكعيبي."; }
 </script>
 </body>
 </html>
