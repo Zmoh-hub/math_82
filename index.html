@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تحدي مدينة الألعاب الرياضية</title>
+
 <style>
 :root{--ink:#243047;--muted:#667085;--purple:#6654c5;--teal:#168b83;--gold:#d49a28;--bg:#f5f6fb;--line:#e5e7ef}
 *{box-sizing:border-box}
@@ -39,11 +41,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .certificate{border:3px double var(--gold);border-radius:18px;padding:22px;background:#fffdf7;text-align:center;margin-top:18px}
 .certificate h2{color:#9a6a13}
 input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:16px;margin:8px 0}
+#saveStatus{font-weight:bold;margin-top:12px}
 @media(max-width:520px){main{margin:8px auto;padding:10px}.panel{padding:16px}.options{grid-template-columns:1fr}.hero{padding:22px 15px}}
 </style>
 </head>
+
 <body>
 <main>
+
 <header class="hero">
   <div class="emoji">🎡📐</div>
   <h1>تحدي مدينة الألعاب الرياضية</h1>
@@ -54,25 +59,34 @@ input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;fo
 <section class="panel" id="intro">
   <h2>أهلاً بك أيها المهندس الصغير! 🌟</h2>
   <p>ستساعد المهندس في تصميم مدينة ألعاب من خلال 6 تحديات رياضية. اقرأ الموقف، واختر إجابتك، واستفد من التلميح عند الحاجة.</p>
-  <label for="student">اسم الطالب (اختياري):</label>
-  <input id="student" maxlength="40" placeholder="يمكنك تركه فارغاً">
-  <p class="small">لا تُدخل أي معلومات شخصية أخرى. نتيجتك تظهر على هذا الجهاز فقط.</p>
+
+  <label for="student">اسم الطالب أو الطالبة:</label>
+  <input id="student" maxlength="100" placeholder="اكتب اسمك هنا" required>
+
+  <p class="small">يُحفظ الاسم والنتيجة في قاعدة بيانات التحدي.</p>
   <button class="primary" onclick="startGame()">ابدأ التحدي</button>
 </section>
 
 <section class="panel" id="game" hidden>
-  <div class="topline"><span id="stage">التحدي 1 من 6</span><span>النتيجة: <b id="score">0</b> / 6</span></div>
+  <div class="topline">
+    <span id="stage">التحدي 1 من 6</span>
+    <span>النتيجة: <b id="score">0</b> / 6</span>
+  </div>
+
   <div class="progress"><div id="bar"></div></div>
   <h2 id="title"></h2>
   <div class="story" id="story"></div>
   <div class="question" id="question"></div>
   <div class="options" id="options"></div>
+
   <div class="actions">
     <button class="secondary" onclick="showHint()">💡 أحتاج إلى تلميح</button>
     <button class="primary" id="check" onclick="checkAnswer()" disabled>تحقق من الإجابة</button>
   </div>
+
   <div class="hint" id="hint"></div>
   <div class="feedback" id="feedback"></div>
+
   <div class="actions">
     <button class="primary" id="next" onclick="nextQuestion()" hidden>انتقل إلى التحدي التالي ←</button>
   </div>
@@ -83,45 +97,320 @@ input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;fo
   <h2>أحسنت! لقد أكملت مدينة الألعاب</h2>
   <div class="score" id="finalScore"></div>
   <p id="summary"></p>
+
   <div class="certificate">
     <h2>🏅 شهادة إنجاز رياضي</h2>
-    <p>تشهد مدينة الألعاب الرياضية بأن الطالب</p>
+    <p>تشهد مدينة الألعاب الرياضية بأن الطالب/ة</p>
     <h2 id="certName">المهندس الصغير</h2>
     <p>قد أتم تحديات الأعداد المربعة والجذور التربيعية<br>والأعداد المكعبة والجذور التكعيبية.</p>
     <p><b>إعداد المعلمة / أ. زينب محمد اسليم</b></p>
     <p id="certScore"></p>
     <p style="color:#9a6a13;font-weight:bold">استمر في التعلّم والتميّز 🌟</p>
   </div>
+
+  <p id="saveStatus">جارٍ حفظ النتيجة...</p>
+
   <div class="actions" style="justify-content:center">
     <button class="primary" onclick="window.print()">🖨️ طباعة النتيجة / الشهادة</button>
     <button class="secondary" onclick="location.reload()">إعادة المحاولة</button>
   </div>
 </section>
+
 </main>
+
+<!-- مكتبة Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+
+// =====================================
+// ضعي بيانات مشروعك من Supabase هنا
+// =====================================
+
+const SUPABASE_URL = "https://ttmwxbmgurdcugsifoti.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_8J9Fb0vKtmoXLA17Acm7uQ_TtpDnKyt";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// =====================================
+// أسئلة التحدي
+// =====================================
+
 const questions=[
-{title:"التحدي الأول: ساحة التجمع",story:"مساحة الساحة المربعة في مدينة الألعاب 144 متراً مربعاً. يريد المهندس معرفة طول ضلعها.",q:"كم يساوي طول ضلع الساحة؟",opts:["10 أمتار","12 متراً","14 متراً","24 متراً"],a:1,hint:"ما العدد الذي إذا ضربته في نفسه كان الناتج 144؟",explain:"لأن 12 × 12 = 144، فإن الجذر التربيعي لـ 144 يساوي 12."},
-{title:"التحدي الثاني: خزان المياه",story:"الخزان مكعب الشكل، وحجمه 125 متراً مكعباً. نحتاج إلى معرفة طول ضلعه.",q:"ما الجذر التكعيبي للعدد 125؟",opts:["3 أمتار","5 أمتار","15 متراً","25 متراً"],a:1,hint:"ابحث عن عدد نضربه في نفسه ثلاث مرات فنحصل على 125.",explain:"لأن 5 × 5 × 5 = 125، فإن الجذر التكعيبي لـ 125 يساوي 5."},
-{title:"التحدي الثالث: الحديقة المربعة",story:"حديقة مربعة طول ضلعها 9 أمتار. يريد المهندس حساب مساحتها.",q:"ما مربع العدد 9؟",opts:["18 متراً مربعاً","27 متراً مربعاً","81 متراً مربعاً","90 متراً مربعاً"],a:2,hint:"مساحة المربع = طول الضلع × طول الضلع. احسب 9 × 9.",explain:"مساحة المربع = 9 × 9 = 81 متراً مربعاً."},
-{title:"التحدي الرابع: مستودع المكعبات",story:"مستودع على شكل مكعب حجمه 216 متراً مكعباً. ما طول ضلعه؟",q:"ما الجذر التكعيبي للعدد 216؟",opts:["4 أمتار","6 أمتار","8 أمتار","9 أمتار"],a:1,hint:"أي عدد إذا ضربته في نفسه ثلاث مرات يعطي 216؟",explain:"لأن 6 × 6 × 6 = 216، فإن الجذر التكعيبي لـ 216 يساوي 6."},
-{title:"التحدي الخامس: النافورة المربعة",story:"مساحة نافورة مربعة 196 متراً مربعاً. نريد معرفة طول ضلعها.",q:"ما الجذر التربيعي للعدد 196؟",opts:["12 متراً","13 متراً","14 متراً","16 متراً"],a:2,hint:"ابحث عن عدد حاصل ضربه في نفسه يساوي 196.",explain:"لأن 14 × 14 = 196، فإن الجذر التربيعي لـ 196 يساوي 14."},
-{title:"التحدي السادس: المجسم المكعب",story:"حجم مجسم مكعب في وسط النافورة 64 متراً مكعباً. نريد معرفة طول ضلعه.",q:"ما الجذر التكعيبي للعدد 64؟",opts:["2 متر","4 أمتار","6 أمتار","8 أمتار"],a:1,hint:"ابحث عن عدد إذا ضربته في نفسه ثلاث مرات كان الناتج 64.",explain:"لأن 4 × 4 × 4 = 64، فإن الجذر التكعيبي لـ 64 يساوي 4."}
+{
+title:"التحدي الأول: ساحة التجمع",
+story:"مساحة الساحة المربعة في مدينة الألعاب 144 متراً مربعاً. يريد المهندس معرفة طول ضلعها.",
+q:"كم يساوي طول ضلع الساحة؟",
+opts:["10 أمتار","12 متراً","14 متراً","24 متراً"],
+a:1,
+hint:"ما العدد الذي إذا ضربته في نفسه كان الناتج 144؟",
+explain:"لأن 12 × 12 = 144، فإن الجذر التربيعي لـ 144 يساوي 12."
+},
+{
+title:"التحدي الثاني: خزان المياه",
+story:"الخزان مكعب الشكل، وحجمه 125 متراً مكعباً. نحتاج إلى معرفة طول ضلعه.",
+q:"ما الجذر التكعيبي للعدد 125؟",
+opts:["3 أمتار","5 أمتار","15 متراً","25 متراً"],
+a:1,
+hint:"ابحث عن عدد نضربه في نفسه ثلاث مرات فنحصل على 125.",
+explain:"لأن 5 × 5 × 5 = 125، فإن الجذر التكعيبي لـ 125 يساوي 5."
+},
+{
+title:"التحدي الثالث: الحديقة المربعة",
+story:"حديقة مربعة طول ضلعها 9 أمتار. يريد المهندس حساب مساحتها.",
+q:"ما مربع العدد 9؟",
+opts:["18 متراً مربعاً","27 متراً مربعاً","81 متراً مربعاً","90 متراً مربعاً"],
+a:2,
+hint:"مساحة المربع = طول الضلع × طول الضلع. احسب 9 × 9.",
+explain:"مساحة المربع = 9 × 9 = 81 متراً مربعاً."
+},
+{
+title:"التحدي الرابع: مستودع المكعبات",
+story:"مستودع على شكل مكعب حجمه 216 متراً مكعباً. ما طول ضلعه؟",
+q:"ما الجذر التكعيبي للعدد 216؟",
+opts:["4 أمتار","6 أمتار","8 أمتار","9 أمتار"],
+a:1,
+hint:"أي عدد إذا ضربته في نفسه ثلاث مرات يعطي 216؟",
+explain:"لأن 6 × 6 × 6 = 216، فإن الجذر التكعيبي لـ 216 يساوي 6."
+},
+{
+title:"التحدي الخامس: النافورة المربعة",
+story:"مساحة نافورة مربعة 196 متراً مربعاً. نريد معرفة طول ضلعها.",
+q:"ما الجذر التربيعي للعدد 196؟",
+opts:["12 متراً","13 متراً","14 متراً","16 متراً"],
+a:2,
+hint:"ابحث عن عدد حاصل ضربه في نفسه يساوي 196.",
+explain:"لأن 14 × 14 = 196، فإن الجذر التربيعي لـ 196 يساوي 14."
+},
+{
+title:"التحدي السادس: المجسم المكعب",
+story:"حجم مجسم مكعب في وسط النافورة 64 متراً مكعباً. نريد معرفة طول ضلعه.",
+q:"ما الجذر التكعيبي للعدد 64؟",
+opts:["2 متر","4 أمتار","6 أمتار","8 أمتار"],
+a:1,
+hint:"ابحث عن عدد إذا ضربته في نفسه ثلاث مرات كان الناتج 64.",
+explain:"لأن 4 × 4 × 4 = 64، فإن الجذر التكعيبي لـ 64 يساوي 4."
+}
 ];
-let current=0,score=0,selected=null,answered=false,studentName="";
-function startGame(){studentName=document.getElementById("student").value.trim();document.getElementById("intro").hidden=true;document.getElementById("game").hidden=false;render();}
-function render(){let q=questions[current];selected=null;answered=false;
-document.getElementById("stage").textContent=`التحدي ${current+1} من ${questions.length}`;
-document.getElementById("score").textContent=score;document.getElementById("bar").style.width=(current/questions.length*100)+"%";
-document.getElementById("title").textContent=q.title;document.getElementById("story").textContent=q.story;document.getElementById("question").textContent=q.q;
-document.getElementById("options").innerHTML="";
-q.opts.forEach((o,i)=>{let b=document.createElement("button");b.className="option";b.textContent=o;b.onclick=()=>choose(i);document.getElementById("options").appendChild(b)});
-document.getElementById("check").disabled=true;document.getElementById("check").hidden=false;document.getElementById("next").hidden=true;
-document.getElementById("hint").style.display="none";document.getElementById("feedback").style.display="none";}
-function choose(i){if(answered)return;selected=i;document.querySelectorAll(".option").forEach((b,j)=>b.classList.toggle("selected",j===i));document.getElementById("check").disabled=false;}
-function showHint(){let h=document.getElementById("hint");h.textContent=questions[current].hint;h.style.display="block";}
-function checkAnswer(){if(selected===null||answered)return;answered=true;let q=questions[current],fb=document.getElementById("feedback");let correct=selected===q.a;if(correct)score++;fb.className="feedback "+(correct?"good":"bad");fb.textContent=(correct?"أحسنت! إجابة صحيحة. ":"ليست هذه الإجابة الصحيحة. لا بأس، تعلّم من المحاولة! ")+q.explain;fb.style.display="block";document.getElementById("score").textContent=score;document.getElementById("check").hidden=true;document.getElementById("next").hidden=false;document.querySelectorAll(".option").forEach(b=>b.disabled=true);}
-function nextQuestion(){current++;if(current<questions.length){render();}else{finish();}}
-function finish(){document.getElementById("game").hidden=true;document.getElementById("result").hidden=false;document.getElementById("bar").style.width="100%";document.getElementById("finalScore").textContent=score+" / 6";document.getElementById("certScore").textContent="النتيجة: "+score+" من 6";document.getElementById("certName").textContent=studentName||"المهندس الصغير";document.getElementById("summary").textContent=score===6?"أداء رائع! أجبت عن جميع الأسئلة إجابة صحيحة.":score>=4?"أداء جيد جداً! راجع الأسئلة التي احتجت فيها إلى مزيد من التدريب.":"بداية جيدة. أعد المحاولة وراجع مفهوم المربع والجذر التربيعي والمكعب والجذر التكعيبي."; }
+
+let current=0;
+let score=0;
+let selected=null;
+let answered=false;
+let studentName="";
+
+// =====================================
+// بدء التحدي
+// =====================================
+
+function startGame(){
+
+  studentName=document.getElementById("student").value.trim();
+
+  if(!studentName){
+    alert("من فضلك اكتب اسم الطالب أو الطالبة أولاً.");
+    return;
+  }
+
+  document.getElementById("intro").hidden=true;
+  document.getElementById("game").hidden=false;
+
+  render();
+}
+
+// =====================================
+// عرض السؤال
+// =====================================
+
+function render(){
+
+  let q=questions[current];
+
+  selected=null;
+  answered=false;
+
+  document.getElementById("stage").textContent=
+    `التحدي ${current+1} من ${questions.length}`;
+
+  document.getElementById("score").textContent=score;
+
+  document.getElementById("bar").style.width=
+    (current/questions.length*100)+"%";
+
+  document.getElementById("title").textContent=q.title;
+  document.getElementById("story").textContent=q.story;
+  document.getElementById("question").textContent=q.q;
+
+  document.getElementById("options").innerHTML="";
+
+  q.opts.forEach((o,i)=>{
+
+    let b=document.createElement("button");
+
+    b.className="option";
+    b.textContent=o;
+    b.onclick=()=>choose(i);
+
+    document.getElementById("options").appendChild(b);
+
+  });
+
+  document.getElementById("check").disabled=true;
+  document.getElementById("check").hidden=false;
+  document.getElementById("next").hidden=true;
+
+  document.getElementById("hint").style.display="none";
+  document.getElementById("feedback").style.display="none";
+}
+
+// =====================================
+// اختيار الإجابة
+// =====================================
+
+function choose(i){
+
+  if(answered)return;
+
+  selected=i;
+
+  document.querySelectorAll(".option").forEach((b,j)=>{
+    b.classList.toggle("selected",j===i);
+  });
+
+  document.getElementById("check").disabled=false;
+}
+
+// =====================================
+// التلميح
+// =====================================
+
+function showHint(){
+
+  let h=document.getElementById("hint");
+
+  h.textContent=questions[current].hint;
+  h.style.display="block";
+}
+
+// =====================================
+// التحقق من الإجابة
+// =====================================
+
+function checkAnswer(){
+
+  if(selected===null||answered)return;
+
+  answered=true;
+
+  let q=questions[current];
+  let fb=document.getElementById("feedback");
+  let correct=selected===q.a;
+
+  if(correct)score++;
+
+  fb.className="feedback "+(correct?"good":"bad");
+
+  fb.textContent=
+    (correct?"أحسنت! إجابة صحيحة. ":"ليست هذه الإجابة الصحيحة. لا بأس، تعلّم من المحاولة! ")
+    +q.explain;
+
+  fb.style.display="block";
+
+  document.getElementById("score").textContent=score;
+  document.getElementById("check").hidden=true;
+  document.getElementById("next").hidden=false;
+
+  document.querySelectorAll(".option").forEach(b=>{
+    b.disabled=true;
+  });
+}
+
+// =====================================
+// الانتقال للسؤال التالي
+// =====================================
+
+function nextQuestion(){
+
+  current++;
+
+  if(current<questions.length){
+    render();
+  }else{
+    finish();
+  }
+}
+
+// =====================================
+// حفظ النتيجة في Supabase
+// =====================================
+
+async function saveResult(){
+
+  const status=document.getElementById("saveStatus");
+
+  status.textContent="جارٍ حفظ نتيجتك...";
+
+  try{
+
+    const {data,error}=await db
+      .from("student_results")
+      .insert([
+        {
+          student_name:studentName,
+          score:score,
+          total_questions:6
+        }
+      ]);
+
+    if(error){
+      throw error;
+    }
+
+    status.textContent="✅ تم حفظ اسمك ونتيجتك بنجاح.";
+
+  }catch(error){
+
+    console.error("Supabase error:",error);
+
+    status.textContent=
+      "⚠️ لم نتمكن من حفظ النتيجة. تأكدي من الاتصال بالإنترنت وإعدادات Supabase.";
+
+  }
+}
+
+// =====================================
+// إنهاء التحدي
+// =====================================
+
+async function finish(){
+
+  document.getElementById("game").hidden=true;
+  document.getElementById("result").hidden=false;
+
+  document.getElementById("bar").style.width="100%";
+
+  document.getElementById("finalScore").textContent=score+" / 6";
+
+  document.getElementById("certScore").textContent=
+    "النتيجة: "+score+" من 6";
+
+  document.getElementById("certName").textContent=
+    studentName;
+
+  document.getElementById("summary").textContent=
+    score===6
+    ?"أداء رائع! أجبت عن جميع الأسئلة إجابة صحيحة."
+    :score>=4
+    ?"أداء جيد جداً! راجع الأسئلة التي احتجت فيها إلى مزيد من التدريب."
+    :"بداية جيدة. أعد المحاولة وراجع مفهوم المربع والجذر التربيعي والمكعب والجذر التكعيبي.";
+
+  await saveResult();
+
+}
+
 </script>
 </body>
 </html>
